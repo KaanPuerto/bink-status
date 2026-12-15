@@ -31,11 +31,12 @@ header img{height:24px;display:block}
 .nu-kop:last-child{border-radius:9px}
 .nu-kop h1{font-size:16px;font-weight:500;margin:0;flex:1 1 0;min-width:0}
 .nu-kop small{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
-.nu.ok{border-color:#b9ead8}.nu.ok .nu-kop{background:#e6f8f1}
+.nu.ok{border-color:#7fdcb8}.nu.ok .nu-kop{background:#e6f8f1}
 .nu.trager{border-color:#f5d27a}.nu.trager .nu-kop{background:#fff4d6}
 .nu.storing{border-color:#f6b4b4}.nu.storing .nu-kop{background:#fee6e6}
 .nu.onderhoud{border-color:#a9c6f7}.nu.onderhoud .nu-kop{background:#e3edff}
-.nu.ok .nu-kop small{color:#4d5a57}
+.nu-tekst{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px;font-size:14px}
+.nu-tekst small{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
 .chip{font-size:13px;border-radius:4px;padding:3px 9px}
 .chip.trager{background:#fff0c7;color:#7a5600}.chip.storing{background:#fde0e0;color:#a32121}.chip.onderhoud{background:#dfe9fd;color:#1e4fae}
@@ -152,6 +153,7 @@ footer a{color:var(--muted)}
   .knoppen{width:100%}
   .knoppen .knop{flex:1;justify-content:center;height:40px}
   .nu-kop small{flex-basis:100%;margin-left:28px}
+  .nu-tekst small{flex-basis:100%;margin-left:0}
   .pop-wrap{position:static}
   .pop{left:12px;right:12px;width:auto;max-width:none;top:calc(100% - 4px)}
   .periode,.ges-kop .periode{order:3;width:100%;margin-left:-14px}

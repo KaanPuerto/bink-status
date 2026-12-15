@@ -9,8 +9,8 @@
 <link rel="preload" href="lettertype/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="favicon.png">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="stijl.css">
-<script src="status.js"></script>
+<link rel="stylesheet" href="stijl.css?v=3">
+<script src="status.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -85,7 +85,8 @@ function tekenNu(){
     knoppen();
   } else {
     const binnenkort=komend.filter(m=>m.a-D.nu<7*864e5);
-    el.innerHTML=`<div class="kaart nu ok"><div class="nu-kop">${ICOON.ok}<h1>Alles werkt normaal</h1><small>${laatst}</small></div>
+    el.innerHTML=`<div class="kaart nu ok"><div class="nu-kop">${ICOON.ok}<h1>Alles werkt normaal</h1></div>
+      <div class="nu-tekst"><span>Alle onderdelen van de app werken zoals het hoort.</span>${laatst?`<small>${laatst}</small>`:''}</div>
       ${binnenkort.map(m=>incRegel(m,'Gepland &middot; '+wanneerGepland(m)).replace('class="inc"','class="inc" style="border-top:1px solid #b9ead8"')).join('')}</div>`;
   }
   $('gep').innerHTML=komend.length?komend.map(m=>incRegel(m,wanneerGepland(m))).join(''):'<div class="inc vast"><div class="regel" style="margin:0;color:var(--muted)">Er is op dit moment geen onderhoud gepland.</div></div>';
