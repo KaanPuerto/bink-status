@@ -4,7 +4,7 @@
 //  - stand.json: de uitkomst van de automatische controle (tak "data", elke 5 minuten bijgewerkt)
 const CONFIG = {
   app: 'https://isms.binksecurity.nl',
-  support: 'isms@binksecurity.nl',
+  support: 'support@binkgrc.nl',
   data: 'https://raw.githubusercontent.com/KaanPuerto/bink-status/data/stand.json',
   oud: 45 * 60000            // laatste controle ouder dan 45 minuten = we weten het niet zeker
 };
