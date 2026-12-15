@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BinkGRC Status</title>
+<meta name="description" content="Actuele status van de BinkGRC-app: werkt alles, en is er onderhoud gepland?">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stijl.css">
+<script src="status.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="./"><img src="logo.png" alt="BinkGRC"></a>
+  <div class="knoppen">
+    <a class="knop licht" data-support href="#">Storing doorgeven</a>
+    <a class="knop vol" data-app href="#">Naar de app</a>
+  </div>
+</header>
+
+<div id="nu"><div class="kaart nu grijs"><div class="nu-kop">Status ophalen…</div></div></div>
+
+<div class="kaart">
+  <div class="sk-kop">
+    <h2>Status van de app</h2>
+    <div class="periode"><button id="terug" onclick="schuif(1)" aria-label="Eerdere periode">&lsaquo;</button><span id="per"></span><button id="vooruit" onclick="schuif(-1)" aria-label="Latere periode">&rsaquo;</button></div>
+    <div class="pop-wrap"><button class="knop licht klein" id="gepKnop" aria-expanded="false" aria-controls="gep">&#9432;&nbsp; Komend gepland onderhoud</button>
+      <div class="pop verborgen" id="gep" role="dialog" aria-label="Komend gepland onderhoud"></div></div>
+  </div>
+  <div id="rijen"></div>
+</div>
+
+<div class="midden"><a class="knop licht" href="geschiedenis.html">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Geschiedenis bekijken</a></div>
+
+<footer>
+  BinkGRC &middot; een dienst van Bink Security<br>
+  Draait op <a href="https://status.supabase.com" rel="noopener">Supabase</a> (EU) en <a href="https://www.netlifystatus.com" rel="noopener">Netlify</a> &middot; deze pagina staat los van de app
+</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+let D=null, blad=0;
+const $=id=>document.getElementById(id);
+knoppen();
+
+// Wat de automatische controle nu ziet: storing telt meteen, trager pas na twee keer achter elkaar (geen loze meldingen).
+function autoNu(k){
+  if(!D.stand||D.oud) return null;
+  const l=D.stand.laatste[k]; if(!l) return null;
+  if(l.s==='storing') return l; if(l.s==='trager'&&(l.reeks||1)>=2) return l; return null;
+}
+function incRegel(m,meta){
+  const u=m.updates[0];
+  return `<a class="inc" href="geschiedenis.html#${encodeURIComponent(m.id)}">${ICOON[m.soort]}<div style="flex:1"><b>${esc(m.titel)}</b>${u?`<div class="regel">${esc(u.x)}</div>`:''}<div class="wanneer">${meta}</div></div></a>`;
+}
+const wanneerGepland=m=>esc(lang(m.a))+', '+tijd(m.a)+(m.tot?' – '+tijd(m.tot):'')+' &middot; '+m.onderdelen.map(k=>esc(NAAM[k])).join(', ');
+const KOP={trager:'Een deel van de app werkt trager dan normaal',storing:'Een deel van de app werkt niet',onderhoud:'Er wordt nu onderhoud gedaan'};
+
+function tekenNu(){
+  const el=$('nu'), lopend=D.meldingen.filter(m=>m.lopend), komend=D.meldingen.filter(m=>m.gepland).sort((x,y)=>x.a-y.a);
+  const auto=ONDERDELEN.map(o=>[o,autoNu(o.k)]).filter(x=>x[1]);
+  const laatst=D.bijgewerkt?'Laatste controle '+tijd(D.bijgewerkt):'';
+  if(lopend.length){
+    const soort=lopend.map(m=>m.soort).sort((a,b)=>ZWAAR[b]-ZWAAR[a])[0], chips=new Map();
+    lopend.forEach(m=>m.onderdelen.forEach(k=>{ if(!chips.has(k)||ZWAAR[m.soort]>ZWAAR[chips.get(k)]) chips.set(k,m.soort); }));
+    el.innerHTML=`<div class="kaart nu ${soort}"><div class="nu-kop">${ICOON[soort]}${KOP[soort]}</div>
+      ${chips.size?`<div class="chips">${[...chips].map(([k,s])=>`<span class="chip ${s}">${esc(NAAM[k])}</span>`).join('')}</div>`:''}
+      ${lopend.map(m=>incRegel(m,esc(m.status)+' &middot; '+duur(m,D.nu)+(m.soort==='onderhoud'&&m.tot?' &middot; klaar rond '+tijd(m.tot):''))).join('')}</div>`;
+  } else if(auto.length){
+    const soort=auto.some(x=>x[1].s==='storing')?'storing':'trager';
+    el.innerHTML=`<div class="kaart nu ${soort}"><div class="nu-kop">${ICOON[soort]}${KOP[soort]}</div>
+      <div class="chips">${auto.map(([o,l])=>`<span class="chip ${l.s}">${esc(o.n)}</span>`).join('')}</div>
+      ${auto.map(([o,l])=>{ const s=new Date(l.sinds); return `<div class="inc vast">${ICOON[l.s]}<div style="flex:1"><b>${esc(o.n)}: ${l.s==='storing'?'werkt op dit moment niet':'reageert trager dan normaal'}</b>
+        <div class="regel">Dit zag onze automatische controle. We zijn op de hoogte en zoeken het uit.</div>
+        <div class="wanneer">Automatisch gemeld &middot; sinds ${isNaN(s)?'kort':tijd(s)}</div></div></div>`; }).join('')}</div>`;
+  } else if(!D.stand||D.oud){
+    el.innerHTML=`<div class="kaart nu grijs"><div class="nu-kop">${ICOON.grijs}${D.stand?'De laatste controle is van '+tijd(D.bijgewerkt)+(dagSleutel(D.bijgewerkt)!==dagSleutel(D.nu)?' ('+kort(D.bijgewerkt)+')':''):'De status kon niet worden opgehaald'}</div>
+      <div class="inc vast" style="border-top:0;margin-top:0"><div class="regel" style="margin:0">${D.stand?'Daarna konden we niet controleren. Dat zegt niets over de app zelf: die werkt waarschijnlijk gewoon.':'Probeer het over een paar minuten opnieuw.'} Merk je een storing? Laat het ons weten via <a data-support href="#">Storing doorgeven</a>.</div></div></div>`;
+    knoppen();
+  } else {
+    const binnenkort=komend.filter(m=>m.a-D.nu<7*864e5);
+    el.innerHTML=`<div class="kaart nu ok"><div class="nu-kop">${ICOON.ok}Alles werkt normaal<small>${laatst}</small></div>
+      ${binnenkort.map(m=>incRegel(m,'Gepland &middot; '+wanneerGepland(m)).replace('class="inc"','class="inc" style="border-top:1px solid #b9ead8"')).join('')}</div>`;
+  }
+  $('gep').innerHTML=komend.length?komend.map(m=>incRegel(m,wanneerGepland(m))).join(''):'<div class="inc vast"><div class="regel" style="margin:0;color:var(--muted)">Er is op dit moment geen onderhoud gepland.</div></div>';
+}
+
+// 30 vierkantjes per onderdeel, één per dag (in Nederlandse tijd). Kleur = de zwaarste van: eigen melding, automatische controle.
+const dagVan=n=>{const d=new Date(D.nu);d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d};
+function opDag(k,dag){
+  const e=new Date(dag); e.setDate(e.getDate()+1);
+  const meld=D.meldingen.filter(m=>!m.gepland&&m.onderdelen.includes(k)&&m.a<e&&(m.b||D.nu)>dag).sort((x,y)=>ZWAAR[y.soort]-ZWAAR[x.soort]);
+  const t=D.stand&&D.stand.dagen[dagSleutel(new Date(dag.getTime()+12*36e5))]; const c=t&&t[k];
+  const auto=c?(c[2]>=1?'storing':c[1]>=2?'trager':'ok'):null;
+  const kleur=[meld[0]&&meld[0].soort,auto].filter(Boolean).sort((a,b)=>ZWAAR[b]-ZWAAR[a])[0]||null;
+  return {meld,c,auto,kleur};
+}
+function tekenRijen(){
+  const van=blad*30+29, tot=blad*30;
+  $('per').textContent=maanden(dagVan(van),dagVan(tot));
+  $('terug').disabled=blad===2; $('vooruit').disabled=blad===0;
+  const nuK=Object.fromEntries(ONDERDELEN.map(o=>[o.k,'ok']));
+  D.meldingen.filter(m=>m.lopend).forEach(m=>m.onderdelen.forEach(k=>{ if(ZWAAR[m.soort]>ZWAAR[nuK[k]]) nuK[k]=m.soort; }));
+  ONDERDELEN.forEach(o=>{ const a=autoNu(o.k); if(a&&ZWAAR[a.s]>ZWAAR[nuK[o.k]]) nuK[o.k]=a.s; });
+  $('rijen').innerHTML=ONDERDELEN.map(o=>{
+    let b='', n=0, st=0;
+    for(let i=van;i>=tot;i--){ const x=opDag(o.k,dagVan(i)); if(x.c){ n+=x.c[0]; st+=x.c[2]; }
+      b+=`<span class="${x.kleur==='ok'?'':x.kleur||'geen'}" data-k="${o.k}" data-n="${i}"></span>`; }
+    const p=n?100-st/n*100:null, pct=p===null?'Nog geen metingen':(p>=99.995?'100':p.toFixed(2).replace('.',','))+'% beschikbaar';
+    const ic=(!D.stand||D.oud)&&nuK[o.k]==='ok'?ICOON.grijs:ICOON[nuK[o.k]];
+    return `<div class="rij"><div class="rij-kop">${ic}<span class="naam">${esc(o.n)}</span><span class="info" title="${esc(o.s)}">i</span><span class="pct${p===null?' leeg':''}">${pct}</span></div><div class="balk" aria-label="${esc(o.n)}, afgelopen 30 dagen">${b}</div></div>`;
+  }).join('');
+}
+function schuif(r){ blad=Math.min(2,Math.max(0,blad+r)); tekenRijen(); }
+
+// Blokje aanwijzen of aantikken: datum en wat er die dag was; meldingen zijn klikbaar.
+const tip=$('tip'); let wacht, vast=null;
+function toonTip(b){
+  const k=b.dataset.k, d=dagVan(+b.dataset.n), x=opDag(k,d);
+  let h=`<div class="dt">${WDL[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}</div>`;
+  h+=x.meld.map(m=>`<a class="tip-inc" href="geschiedenis.html#${encodeURIComponent(m.id)}"><i style="background:${KLEUR[m.soort]}"></i><span>${esc(m.titel)}<small>${SOORT[m.soort]} &middot; ${duur(m,D.nu)}</small></span><em>&rsaquo;</em></a>`).join('');
+  if(x.auto==='storing'&&!x.meld.some(m=>m.soort==='storing')) h+=`<div class="tip-inc" style="cursor:default"><i style="background:${KLEUR.storing}"></i><span>Automatisch gezien: niet bereikbaar<small>ongeveer ${x.c[2]*5} min van de dag</small></span></div>`;
+  else if(x.auto==='trager'&&!x.meld.length) h+=`<div class="tip-inc" style="cursor:default"><i style="background:${KLEUR.trager}"></i><span>Automatisch gezien: trager dan normaal<small>ongeveer ${x.c[1]*5} min van de dag</small></span></div>`;
+  if(!x.meld.length&&(x.auto==='ok')) h+=`<div class="geen">${ICOON.ok}Geen meldingen</div>`;
+  if(!x.meld.length&&!x.auto) h+=`<div class="geen">${ICOON.grijs}Nog geen metingen</div>`;
+  tip.innerHTML=h;
+  const r=b.getBoundingClientRect(); tip.style.left=Math.min(innerWidth-280,Math.max(8,r.left+r.width/2-135))+'px'; tip.style.top=(r.bottom+6)+'px';
+  tip.classList.add('aan');
+}
+document.addEventListener('mouseover',e=>{
+  if(!D) return;
+  if(e.target.closest('#tip')){ clearTimeout(wacht); return; }
+  const b=e.target.closest('.balk span');
+  if(b){ clearTimeout(wacht); toonTip(b); } else if(!vast){ clearTimeout(wacht); wacht=setTimeout(()=>tip.classList.remove('aan'),220); }
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.pop-wrap')){ $('gep').classList.add('verborgen'); $('gepKnop').setAttribute('aria-expanded','false'); }
+  if(!D) return;
+  const b=e.target.closest('.balk span');
+  if(b){ vast=b; toonTip(b); } else if(!e.target.closest('#tip')){ vast=null; tip.classList.remove('aan'); }
+});
+$('gepKnop').addEventListener('click',()=>{ const p=$('gep'); p.classList.toggle('verborgen'); $('gepKnop').setAttribute('aria-expanded',String(!p.classList.contains('verborgen'))); });
+addEventListener('scroll',()=>{ vast=null; tip.classList.remove('aan'); },{passive:true});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('gep').classList.add('verborgen'); tip.classList.remove('aan'); vast=null; } });
+
+async function ververs(){ D=await laad(); tekenNu(); tekenRijen(); }
+ververs(); setInterval(()=>{ if(!document.hidden) ververs(); },60000);
+</script>
+</body>
+</html>

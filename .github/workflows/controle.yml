@@ -1,0 +1,60 @@
+name: Statuscontrole
+
+# Elke 5 minuten (GitHub start soms een paar minuten later). Met de knop "Run workflow" kan het ook direct.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # de uitkomst opslaan in de tak "data"
+  actions: write    # de geplande controle actief houden (GitHub zet die anders na 60 dagen stil)
+
+concurrency:
+  group: statuscontrole
+  cancel-in-progress: false
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Vorige stand ophalen
+        run: |
+          if git fetch -q --depth=1 origin data:refs/remotes/origin/data 2>/dev/null; then
+            git show origin/data:stand.json > stand.json
+          else
+            echo '{}' > stand.json
+          fi
+
+      - name: Controleren
+        run: node controle/controle.mjs stand.json
+        env:
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+
+      # Steeds één commit in de tak "data" (overschreven), zodat de geschiedenis van het project niet volloopt.
+      - name: Stand opslaan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/data && cp stand.json /tmp/data/ && cd /tmp/data
+          git init -q -b data
+          git config user.name "statuscontrole"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stand.json && git commit -qm "Stand $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+
+      - name: Geplande controle actief houden (eens per dag)
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%H)" = "03" ] && [ "$(date -u +%M)" -lt 10 ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/controle.yml/enable" || true
+          fi
