@@ -34,7 +34,7 @@ const ICOON = {
   ok: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1fc28f"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   trager: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f7b500"/><path d="M12 7v6M12 16.8v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
   storing: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  onderhoud: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true" fill="none" stroke="#3b82f6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10"/></svg>',
+  onderhoud: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3b82f6"/><path transform="translate(5.6 5.6) scale(.53)" d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   grijs: '<svg width="18" height="18" viewBox="0 0 24 24" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#a8b2b3"/><path d="M12 7v6M12 16.8v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
 
