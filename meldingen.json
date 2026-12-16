@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "2027-01-02-verhuizing",
+    "soort": "onderhoud",
+    "titel": "Verhuizing naar app.binkgrc.nl",
+    "onderdelen": [
+      "app",
+      "inloggen",
+      "openbaar"
+    ],
+    "start": "2027-01-02T10:00:00+01:00",
+    "tot": "2027-01-02T11:00:00+01:00",
+    "eind": null,
+    "updates": [
+      {
+        "t": "2026-12-17T09:00:00+01:00",
+        "s": "Gepland",
+        "x": "BinkGRC krijgt een nieuw adres: app.binkgrc.nl. Het oude adres stuurt je daarna automatisch door; je logt één keer opnieuw in. Tijdens de verhuizing kan de app een paar minuten niet bereikbaar zijn."
+      }
+    ]
+  }
+]
