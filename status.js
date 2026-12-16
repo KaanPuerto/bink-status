@@ -5,6 +5,10 @@
 const CONFIG = {
   app: 'https://isms.binksecurity.nl',
   support: 'support@binkgrc.nl',
+  // Storingsformulier (storing.html): de HTTP-URL van de Power Automate-flow "When a HTTP request is received".
+  // Leeg = het formulier opent het mailprogramma met alles ingevuld. De URL staat openbaar in deze pagina;
+  // dat is te verantwoorden: de flow controleert het honeypot-veld en is met een nieuwe URL te vervangen (zie README).
+  storingFlow: '',
   data: 'https://raw.githubusercontent.com/KaanPuerto/bink-status/data/stand.json',
   oud: 45 * 60000            // laatste controle ouder dan 45 minuten = we weten het niet zeker
 };
@@ -78,5 +82,5 @@ function duur(m, nu) {
 }
 function knoppen() {
   document.querySelectorAll('[data-app]').forEach(a => a.href = CONFIG.app);
-  document.querySelectorAll('[data-support]').forEach(a => a.href = 'mailto:' + CONFIG.support + '?subject=' + encodeURIComponent('Storing BinkGRC'));
+  document.querySelectorAll('[data-support]').forEach(a => a.href = 'storing.html');
 }

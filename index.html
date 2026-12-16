@@ -9,15 +9,15 @@
 <link rel="preload" href="lettertype/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="favicon.png">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="stijl.css?v=3">
-<script src="status.js?v=3"></script>
+<link rel="stylesheet" href="stijl.css?v=4">
+<script src="status.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
 <header>
   <a href="./"><img src="logo.png" alt="BinkGRC"></a>
   <div class="knoppen">
-    <a class="knop licht" data-support href="#">Storing doorgeven</a>
+    <a class="knop licht" data-support href="storing.html">Storing doorgeven</a>
     <a class="knop vol" data-app href="#">Naar de app</a>
   </div>
 </header>
@@ -81,7 +81,7 @@ function tekenNu(){
         <div class="wanneer">Automatisch gemeld &middot; sinds ${isNaN(s)?'kort':tijd(s)}</div></div></div>`; }).join('')}</div>`;
   } else if(!D.stand||D.oud){
     el.innerHTML=`<div class="kaart nu grijs"><div class="nu-kop">${ICOON.grijs}<h1>${D.stand?'De laatste controle is van '+tijd(D.bijgewerkt)+(dagSleutel(D.bijgewerkt)!==dagSleutel(D.nu)?' ('+kort(D.bijgewerkt)+')':''):'De status kon niet worden opgehaald'}</h1></div>
-      <div class="inc vast inspring"><div class="regel" style="margin:0">${D.stand?'Daarna konden we niet controleren. Dat zegt niets over de app zelf: die werkt waarschijnlijk gewoon.':'Probeer het over een paar minuten opnieuw.'} Merk je een storing? Laat het ons weten via <a data-support href="#">Storing doorgeven</a>.</div></div></div>`;
+      <div class="inc vast inspring"><div class="regel" style="margin:0">${D.stand?'Daarna konden we niet controleren. Dat zegt niets over de app zelf: die werkt waarschijnlijk gewoon.':'Probeer het over een paar minuten opnieuw.'} Merk je een storing? Laat het ons weten via <a data-support href="storing.html">Storing doorgeven</a>.</div></div></div>`;
     knoppen();
   } else {
     const binnenkort=komend.filter(m=>m.a-D.nu<7*864e5);

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storing doorgeven · BinkGRC Status</title>
+<meta name="description" content="Werkt er iets niet in BinkGRC? Geef het hier door aan Bink Advies.">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="lettertype/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="stijl.css?v=4">
+<script src="status.js?v=4"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="./"><img src="logo.png" alt="BinkGRC"></a>
+  <div class="knoppen">
+    <a class="knop licht" href="./">Terug naar de status</a>
+    <a class="knop vol" data-app href="#">Naar de app</a>
+  </div>
+</header>
+
+<main>
+<div id="formKaart" class="kaart">
+  <div class="form-kop">
+    <h1>Storing doorgeven</h1>
+    <p>Werkt er iets niet in BinkGRC? Vertel ons wat er gebeurt. Je melding komt direct bij het team van Bink Advies binnen.</p>
+  </div>
+  <div id="stand" class="stand-balk" role="status">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6b6c" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+    <span>Even kijken hoe de app er nu voor staat…</span>
+  </div>
+  <form id="form" class="formulier" novalidate>
+    <div class="veld">
+      <label class="vk" for="onderdeel">Wat werkt er niet?</label>
+      <select class="inv" id="onderdeel" name="onderdeel" aria-describedby="onderdeel-fout"><option value="">Kies wat er niet werkt…</option></select>
+      <p class="veld-fout" id="onderdeel-fout">Kies wat er niet werkt.</p>
+    </div>
+    <div class="veld">
+      <label class="vk" for="wat">Wat gebeurt er? <small>bijvoorbeeld een foutmelding of wat je ziet</small></label>
+      <textarea class="inv" id="wat" name="wat" maxlength="3000" placeholder="Bijvoorbeeld: na inloggen blijft het scherm wit." aria-describedby="wat-fout"></textarea>
+      <p class="veld-fout" id="wat-fout">Beschrijf kort wat er gebeurt.</p>
+    </div>
+    <div class="twee veld">
+      <div><label class="vk" for="naam">Je naam</label><input class="inv" id="naam" name="naam" maxlength="120" autocomplete="name"></div>
+      <div><label class="vk" for="organisatie">Organisatie</label><input class="inv" id="organisatie" name="organisatie" maxlength="120" autocomplete="organization"></div>
+    </div>
+    <div class="veld" style="margin-bottom:18px">
+      <label class="vk" for="email">Je e-mailadres <small>zodat we je kunnen laten weten wanneer het weer werkt</small></label>
+      <input class="inv" id="email" name="email" type="email" maxlength="200" autocomplete="email" aria-describedby="email-fout">
+      <p class="veld-fout" id="email-fout">Vul een geldig e-mailadres in.</p>
+    </div>
+    <div class="pot" aria-hidden="true"><label for="website">Website (niet invullen)</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="verstuur">
+      <button class="knop vol" type="submit" id="verstuurKnop">Melding versturen</button>
+      <span>We gebruiken je gegevens alleen om je melding op te lossen.</span>
+    </div>
+  </form>
+</div>
+
+<div id="bedankt" class="kaart nu ok uitslag" hidden>
+  <div class="nu-kop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#1aa37a"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 tabindex="-1">Bedankt, je melding is binnen</h1></div>
+  <div class="nu-tekst" style="display:block;line-height:1.6"><p>We kijken er zo snel mogelijk naar en mailen je op <b style="font-weight:500" id="bedanktMail"></b> zodra we meer weten.</p><p style="margin:0;color:var(--muted)">Komt het door een storing bij ons, dan zie je dat ook bovenaan de statuspagina.</p></div>
+  <div class="knoppen-r"><a class="knop licht" href="./">Terug naar de status</a></div>
+</div>
+
+<div id="mislukt" class="kaart nu storing uitslag" hidden>
+  <div class="nu-kop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M12 7v6M12 16.8v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><h1 tabindex="-1" id="misluktKop">Versturen lukte niet</h1></div>
+  <div class="nu-tekst" style="display:block;line-height:1.6"><p id="misluktTekst">Mail je melding naar <b style="font-weight:500">support@binkgrc.nl</b>. Met de knop hieronder opent je mailprogramma met alles al ingevuld.</p></div>
+  <div class="knoppen-r"><a class="knop vol" id="mailKnop" href="#">Open in je mailprogramma</a><button class="knop licht" type="button" id="terugKnop">Terug naar het formulier</button></div>
+</div>
+</main>
+
+<footer>
+  BinkGRC &middot; een dienst van Bink Security<br>
+  Liever mailen? <a id="supportMail" href="#">support@binkgrc.nl</a>
+</footer>
+</div>
+<script>
+knoppen();
+const $=id=>document.getElementById(id);
+const geladen=Date.now();
+const KEUZES=[...ONDERDELEN.map(o=>o.n),'Iets anders'];
+$('onderdeel').insertAdjacentHTML('beforeend',KEUZES.map(n=>`<option>${esc(n)}</option>`).join(''));
+$('supportMail').href='mailto:'+CONFIG.support;
+$('supportMail').textContent=CONFIG.support;
+
+// Infobalk: hoe staat de app er nu voor (zelfde bronnen als de statuspagina)
+const IKOON_BALK={
+  geen:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6b6c" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+  storing:ICOON.storing.replace(/width="18" height="18"/,'width="16" height="16"'),
+  trager:ICOON.trager.replace(/width="18" height="18"/,'width="16" height="16"'),
+  onderhoud:ICOON.onderhoud.replace(/width="18" height="18"/,'width="16" height="16"')
+};
+function lijst(namen){ return namen.length<2?namen.join(''):namen.slice(0,-1).join(', ')+' en '+namen[namen.length-1]; }
+function zetStand(D){
+  const el=$('stand'); el.className='stand-balk';
+  if(!D){ return; }
+  const per=new Map(); // onderdeel → zwaarste soort
+  D.meldingen.filter(m=>m.lopend).forEach(m=>m.onderdelen.forEach(k=>{ if(!per.has(k)||ZWAAR[m.soort]>ZWAAR[per.get(k)]) per.set(k,m.soort); }));
+  if(D.stand&&!D.oud) Object.entries(D.stand.laatste||{}).forEach(([k,l])=>{ if(!NAAM[k]||!l) return;
+    const s=l.s==='storing'?'storing':(l.s==='trager'&&(l.reeks||1)>=2?'trager':null);
+    if(s&&(!per.has(k)||ZWAAR[s]>ZWAAR[per.get(k)])) per.set(k,s); });
+  if(per.size){
+    const soort=[...per.values()].sort((a,b)=>ZWAAR[b]-ZWAAR[a])[0];
+    const namen=[...per.keys()].map(k=>NAAM[k].toLowerCase().replace(/^de /,''));
+    const wat=soort==='onderhoud'?'onderhoud aan':soort==='trager'?'vertraging bij':'een storing bij';
+    el.classList.add(soort);
+    el.innerHTML=IKOON_BALK[soort]+`<span>Wij zien op dit moment <b>${esc(wat)} ${esc(lijst(namen))}</b> en werken eraan. Merk je iets anders, of wil je op de hoogte blijven? Geef het hieronder door.</span>`;
+    return;
+  }
+  if(D.oud){ el.innerHTML=IKOON_BALK.geen+'<span>We konden de app de laatste tijd niet automatisch controleren. Werkt er bij jou iets niet? Geef het hieronder door.</span>'; return; }
+  el.innerHTML=IKOON_BALK.geen+'<span>Op dit moment zien wij <b>geen storing</b>. Werkt het bij jou toch niet? Dan horen we het graag.</span>';
+}
+laad().then(zetStand).catch(()=>zetStand(null));
+
+// Controle van de velden
+const VERPLICHT=[['onderdeel',v=>!!v],['wat',v=>v.trim().length>=3],['email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())]];
+function controleer(){
+  let eerste=null;
+  VERPLICHT.forEach(([id,ok])=>{ const el=$(id), goed=ok(el.value);
+    el.setAttribute('aria-invalid',goed?'false':'true'); $(id+'-fout').classList.toggle('zichtbaar',!goed);
+    if(!goed&&!eerste) eerste=el; });
+  if(eerste) eerste.focus();
+  return !eerste;
+}
+VERPLICHT.forEach(([id,ok])=>$(id).addEventListener('input',()=>{ if($(id).getAttribute('aria-invalid')==='true'&&ok($(id).value)){ $(id).setAttribute('aria-invalid','false'); $(id+'-fout').classList.remove('zichtbaar'); } }));
+
+function gegevens(){
+  return { onderdeel:$('onderdeel').value, wat:$('wat').value.trim(), naam:$('naam').value.trim(),
+    organisatie:$('organisatie').value.trim(), email:$('email').value.trim(), website:$('website').value, bron:'status.binkgrc.nl' };
+}
+function mailLink(g){
+  const body=['Wat werkt er niet: '+g.onderdeel,'','Wat gebeurt er:',g.wat,'','Naam: '+g.naam,'Organisatie: '+g.organisatie,'E-mail: '+g.email].join('\n');
+  return 'mailto:'+CONFIG.support+'?subject='+encodeURIComponent('Storing BinkGRC: '+g.onderdeel)+'&body='+encodeURIComponent(body);
+}
+function toon(id){
+  ['formKaart','bedankt','mislukt'].forEach(x=>{ $(x).hidden=x!==id; });
+  const kop=$(id).querySelector('h1'); if(kop&&id!=='formKaart') kop.focus();
+  window.scrollTo(0,0);
+}
+function bedankt(g){ $('bedanktMail').textContent=g.email; toon('bedankt'); }
+function naarMail(g,zonderFlow){
+  $('mailKnop').href=mailLink(g);
+  $('misluktKop').textContent=zonderFlow?'Je melding staat klaar in je mailprogramma':'Versturen lukte niet';
+  $('misluktTekst').innerHTML=zonderFlow
+    ?'Je mailprogramma is geopend met alles al ingevuld. Klik daar op <b style="font-weight:500">Verzenden</b>. Opende er niets? Gebruik de knop hieronder, of mail naar <b style="font-weight:500">'+esc(CONFIG.support)+'</b>.'
+    :'Mail je melding naar <b style="font-weight:500">'+esc(CONFIG.support)+'</b>. Met de knop hieronder opent je mailprogramma met alles al ingevuld.';
+  $('mislukt').classList.toggle('storing',!zonderFlow); $('mislukt').classList.toggle('grijs',!!zonderFlow);
+  toon('mislukt');
+  if(zonderFlow) location.href=mailLink(g);
+}
+$('terugKnop').addEventListener('click',()=>{ toon('formKaart'); $('verstuurKnop').focus(); });
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!controleer()) return;
+  const g=gegevens();
+  if(g.website||Date.now()-geladen<3000){ bedankt(g); return; } // waarschijnlijk een robot: niets versturen
+  if(!CONFIG.storingFlow){ naarMail(g,true); return; }
+  const knop=$('verstuurKnop'); knop.disabled=true; knop.textContent='Versturen…';
+  try{
+    const r=await fetch(CONFIG.storingFlow,{method:'POST',body:new URLSearchParams(g)});
+    if(!r.ok) throw new Error('status '+r.status);
+    bedankt(g);
+  }catch(err){ naarMail(g,false); }
+  finally{ knop.disabled=false; knop.textContent='Melding versturen'; }
+});
+</script>
+</body>
+</html>
