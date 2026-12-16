@@ -35,21 +35,21 @@
   <form id="form" class="formulier" novalidate>
     <div class="veld">
       <label class="vk" for="onderdeel">Wat werkt er niet?</label>
-      <select class="inv" id="onderdeel" name="onderdeel" aria-describedby="onderdeel-fout"><option value="">Kies wat er niet werkt…</option></select>
+      <select class="inv" id="onderdeel" name="onderdeel"><option value="">Kies wat er niet werkt…</option></select>
       <p class="veld-fout" id="onderdeel-fout">Kies wat er niet werkt.</p>
     </div>
     <div class="veld">
       <label class="vk" for="wat">Wat gebeurt er? <small>bijvoorbeeld een foutmelding of wat je ziet</small></label>
-      <textarea class="inv" id="wat" name="wat" maxlength="3000" placeholder="Bijvoorbeeld: na inloggen blijft het scherm wit." aria-describedby="wat-fout"></textarea>
+      <textarea class="inv" id="wat" name="wat" maxlength="3000" placeholder="Bijvoorbeeld: na inloggen blijft het scherm wit."></textarea>
       <p class="veld-fout" id="wat-fout">Beschrijf kort wat er gebeurt.</p>
     </div>
     <div class="twee veld">
-      <div><label class="vk" for="naam">Je naam</label><input class="inv" id="naam" name="naam" maxlength="120" autocomplete="name"></div>
-      <div><label class="vk" for="organisatie">Organisatie</label><input class="inv" id="organisatie" name="organisatie" maxlength="120" autocomplete="organization"></div>
+      <div><label class="vk" for="naam">Je naam <small>mag leeg blijven</small></label><input class="inv" id="naam" name="naam" maxlength="120" autocomplete="name"></div>
+      <div><label class="vk" for="organisatie">Organisatie <small>mag leeg blijven</small></label><input class="inv" id="organisatie" name="organisatie" maxlength="120" autocomplete="organization"></div>
     </div>
     <div class="veld" style="margin-bottom:18px">
       <label class="vk" for="email">Je e-mailadres <small>zodat we je kunnen laten weten wanneer het weer werkt</small></label>
-      <input class="inv" id="email" name="email" type="email" maxlength="200" autocomplete="email" aria-describedby="email-fout">
+      <input class="inv" id="email" name="email" type="email" maxlength="200" autocomplete="email">
       <p class="veld-fout" id="email-fout">Vul een geldig e-mailadres in.</p>
     </div>
     <div class="pot" aria-hidden="true"><label for="website">Website (niet invullen)</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -63,13 +63,13 @@
 <div id="bedankt" class="kaart nu ok uitslag" hidden>
   <div class="nu-kop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#1aa37a"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 tabindex="-1">Bedankt, je melding is binnen</h1></div>
   <div class="nu-tekst" style="display:block;line-height:1.6"><p>We kijken er zo snel mogelijk naar en mailen je op <b style="font-weight:500" id="bedanktMail"></b> zodra we meer weten.</p><p style="margin:0;color:var(--muted)">Komt het door een storing bij ons, dan zie je dat ook bovenaan de statuspagina.</p></div>
-  <div class="knoppen-r"><a class="knop licht" href="./">Terug naar de status</a></div>
+  <div class="knoppen-r"><a class="knop licht" href="./" style="min-height:40px">Terug naar de status</a></div>
 </div>
 
 <div id="mislukt" class="kaart nu storing uitslag" hidden>
   <div class="nu-kop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M12 7v6M12 16.8v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><h1 tabindex="-1" id="misluktKop">Versturen lukte niet</h1></div>
   <div class="nu-tekst" style="display:block;line-height:1.6"><p id="misluktTekst">Mail je melding naar <b style="font-weight:500">support@binkgrc.nl</b>. Met de knop hieronder opent je mailprogramma met alles al ingevuld.</p></div>
-  <div class="knoppen-r"><a class="knop vol" id="mailKnop" href="#">Open in je mailprogramma</a><button class="knop licht" type="button" id="terugKnop">Terug naar het formulier</button></div>
+  <div class="knoppen-r"><a class="knop vol" id="mailKnop" href="#" style="min-height:40px">Open in je mailprogramma</a><button class="knop licht" type="button" id="terugKnop" style="min-height:40px">Terug naar het formulier</button></div>
 </div>
 </main>
 
@@ -122,11 +122,12 @@ function controleer(){
   let eerste=null;
   VERPLICHT.forEach(([id,ok])=>{ const el=$(id), goed=ok(el.value);
     el.setAttribute('aria-invalid',goed?'false':'true'); $(id+'-fout').classList.toggle('zichtbaar',!goed);
+    if(goed) el.removeAttribute('aria-describedby'); else el.setAttribute('aria-describedby',id+'-fout');
     if(!goed&&!eerste) eerste=el; });
   if(eerste) eerste.focus();
   return !eerste;
 }
-VERPLICHT.forEach(([id,ok])=>$(id).addEventListener('input',()=>{ if($(id).getAttribute('aria-invalid')==='true'&&ok($(id).value)){ $(id).setAttribute('aria-invalid','false'); $(id+'-fout').classList.remove('zichtbaar'); } }));
+VERPLICHT.forEach(([id,ok])=>$(id).addEventListener('input',()=>{ if($(id).getAttribute('aria-invalid')==='true'&&ok($(id).value)){ $(id).setAttribute('aria-invalid','false'); $(id).removeAttribute('aria-describedby'); $(id+'-fout').classList.remove('zichtbaar'); } }));
 
 function gegevens(){
   return { onderdeel:$('onderdeel').value, wat:$('wat').value.trim(), naam:$('naam').value.trim(),
