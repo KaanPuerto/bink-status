@@ -37,6 +37,7 @@ jobs:
         run: node controle/controle.mjs stand.json
         env:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TEAMS_WEBHOOK: ${{ secrets.TEAMS_WEBHOOK }}   # optioneel; zonder dit geheim wordt er geen bericht gestuurd
 
       # Steeds één commit in de tak "data" (overschreven), zodat de geschiedenis van het project niet volloopt.
       - name: Stand opslaan
