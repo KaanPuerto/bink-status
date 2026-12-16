@@ -85,8 +85,12 @@ for (const k of Object.keys(NAAM)) {
   else if (l.s === 'ok' && l.gemeld)
     berichten.push({ soort: 'ok', k, kop: `Weer in orde: ${NAAM[k]}`, regel: `Werkt weer normaal sinds ${klok(nu)}. ${l.gemeld === 'storing' ? 'De storing' : 'De vertraging'} duurde ongeveer ${minuten(new Date(l.gemeldSinds), nu)}.` });
 }
+// Testbericht via de knop "Run workflow" met het vinkje "Testbericht sturen": verandert niets aan wat er gemeld is.
+const TEST = process.env.TESTBERICHT === 'true';
+if (TEST && !SEIN) console.error('Testbericht gevraagd, maar het geheim TEAMS_WEBHOOK ontbreekt.');
+if (TEST) berichten.unshift({ soort: 'test', kop: 'Testbericht: de meldingen werken', regel: `Verstuurd om ${klok(nu)}. Zo ziet een melding van de statuscontrole eruit. Er is niets aan de hand.` });
 if (berichten.length && SEIN) {
-  const ICOON = { storing: '🔴', trager: '🟡', ok: '🟢' }, KLEUR = { storing: 'attention', trager: 'warning', ok: 'good' };
+  const ICOON = { storing: '🔴', trager: '🟡', ok: '🟢', test: '🧪' }, KLEUR = { storing: 'attention', trager: 'warning', ok: 'good', test: 'accent' };
   const ergste = berichten.find(b => b.soort === 'storing') || berichten.find(b => b.soort === 'trager') || berichten[0];
   const onderwerp = `${ICOON[ergste.soort]} BinkGRC – ${berichten.length === 1 ? ergste.kop : berichten.map(b => b.kop).join(' · ')}`;
   const tekst = berichten.map(b => `${ICOON[b.soort]} ${b.kop}\n${b.regel}`).join('\n\n') + `\n\nBekijk: ${STATUS}\n(Automatisch bericht van de statuscontrole.)`;
@@ -99,7 +103,7 @@ if (berichten.length && SEIN) {
     const r = await fetch(SEIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
       body: JSON.stringify({ onderwerp, tekst, html: tekst.replace(/\n/g, '<br>'), type: 'message', attachments: [{ contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: kaart }] }) });
     if (!r.ok) throw new Error('antwoord ' + r.status);
-    for (const b of berichten) {
+    for (const b of berichten.filter(b => b.soort !== 'test')) {
       const l = stand.laatste[b.k];
       if (b.soort === 'ok') { delete l.gemeld; delete l.gemeldSinds; }
       else { if (!l.gemeld) l.gemeldSinds = l.sinds; l.gemeld = b.soort; }
