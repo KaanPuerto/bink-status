@@ -4,7 +4,7 @@
 
 /* Vaste maten: letters 12/13/14/15/16/18 · hoeken 4 (chips, labels, blokjes) / 8 (knoppen, velden) / 10 (kaarten, wolkjes) */
 :root{--blue:#01494b;--text:#1b2526;--muted:#5f6b6c;--line:#e6eaeb;--rand:#d5dcdd;--focus:#3b82f6;
-  --ok:#1fc28f;--warn:#f7b500;--down:#ef4444;--maint:#3b82f6;--leeg:#e4e9ea}
+  --ok:#1fc28f;--warn:#f7b500;--down:#ef4444;--maint:#3b82f6;--leeg:#e4e9ea;--okrand:#b9ead8;color-scheme:light dark}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--text);font-family:'Onest',-apple-system,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.45}
 a{color:inherit}
@@ -203,3 +203,43 @@ select.inv{appearance:none;-webkit-appearance:none;background:#fff url("data:ima
 .uitslag .knoppen-r{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
 @media (max-width:600px){.twee{grid-template-columns:1fr}.inv{font-size:16px}.verstuur .knop{width:100%;justify-content:center}.uitslag .knoppen-r .knop{flex:1 1 100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Donkere versie: volgt de instelling van het apparaat, zelfde kleuren als binkgrc.nl. Staat bewust onderaan.
+   Door deze eigen versie laat Safari (Adaptive Dark Mode) de pagina met rust. */
+@media (prefers-color-scheme:dark){
+:root{--blue:#2cc596;--text:#eef3f1;--muted:#a9b6b1;--line:#28332f;--rand:#3a4742;--focus:#7fb0ff;
+  --ok:#22b889;--warn:#e9ad12;--down:#ef5a5a;--maint:#5a97f7;--leeg:#37443f;--okrand:#245542}
+body{background:#101614}
+.kaart{background:#161f1c}
+.knop.licht{background:#18211e}
+.knop.licht:hover{background:#202b27;border-color:#4d5c56}
+.knop.vol{color:#0d1512}
+.knop.vol:hover{background:#4bd3a9;border-color:#4bd3a9}
+.nu.ok{border-color:#2b6b53}.nu.ok .nu-kop{background:#16352a}
+.nu.trager{border-color:#6e5820}.nu.trager .nu-kop{background:#3a3015}
+.nu.storing{border-color:#7a3a3a}.nu.storing .nu-kop{background:#402020}
+.nu.onderhoud{border-color:#35517f}.nu.onderhoud .nu-kop{background:#1b2a45}
+.nu.grijs{border-color:#34403c}.nu.grijs .nu-kop{background:#1e2825}
+.chip.trager,.label.bezig{background:#43360f;color:#f5cf6b}
+.chip.storing,.item.storing .label.bezig{background:#4a2323;color:#f8b0b0}
+.chip.onderhoud,.label.gepland,.item.onderhoud .label.bezig{background:#1f3254;color:#aecbfb}
+.periode button:hover:not(:disabled),.tip-inc:hover{background:#24302c}
+.tip,.pop{background:#1c2623;border-color:#34413c;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.balk span:hover,.balk span.vast{filter:brightness(1.2)}
+.tabs button.aan{background:#2a3632}
+select.filter{background:#18211e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a9b6b1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center}
+select.filter:hover{border-color:#82948d}
+.details{background:#18211e}
+@keyframes flits{0%,40%{background:#3a3015}100%{background:transparent}}
+.stand-balk{border-color:#34403c;background:#1e2825}
+.stand-balk.storing{background:#402020;border-color:#7a3a3a}
+.stand-balk.trager{background:#3a3015;border-color:#6e5820}
+.stand-balk.onderhoud{background:#1b2a45;border-color:#35517f}
+.inv{background:#111816;border-color:#64756f}
+.tabs,select.filter{border-color:#64756f}
+#bedankt circle{fill:#1fc28f}
+.inv::placeholder{color:#8b9994}
+select.inv{background:#111816 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a9b6b1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.inv[aria-invalid="true"]{border-color:#ef6a6a}
+.veld-fout{color:#f8a5a5}
+}

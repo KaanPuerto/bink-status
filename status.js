@@ -21,7 +21,7 @@ const ONDERDELEN = [
   { k: 'openbaar', n: 'Openbare pagina’s', s: 'Incident melden en beleid lezen via een link' }
 ];
 const NAAM = Object.fromEntries(ONDERDELEN.map(o => [o.k, o.n]));
-const KLEUR = { storing: '#ef4444', trager: '#f7b500', onderhoud: '#3b82f6' };
+const KLEUR = { storing: 'var(--down)', trager: 'var(--warn)', onderhoud: 'var(--maint)' };
 const SOORT = { storing: 'Storing', trager: 'Trager dan normaal', onderhoud: 'Onderhoud' };
 const ZWAAR = { storing: 3, trager: 2, onderhoud: 1, ok: 0 };
 const M = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
