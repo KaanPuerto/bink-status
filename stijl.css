@@ -4,7 +4,7 @@
 
 /* Vaste maten: letters 12/13/14/15/16/18 · hoeken 4 (chips, labels, blokjes) / 8 (knoppen, velden) / 10 (kaarten, wolkjes) */
 :root{--blue:#01494b;--text:#1b2526;--muted:#5f6b6c;--line:#e6eaeb;--rand:#d5dcdd;--focus:#3b82f6;
-  --ok:#1fc28f;--warn:#f7b500;--down:#ef4444;--maint:#3b82f6;--leeg:#e4e9ea;--okrand:#b9ead8;color-scheme:light dark}
+  --ok:#1fc28f;--warn:#f7b500;--down:#ef4444;--maint:#3b82f6;--leeg:#e4e9ea;--okrand:#b9ead8;color-scheme:only light}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--text);font-family:'Onest',-apple-system,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.45}
 a{color:inherit}
@@ -204,10 +204,21 @@ select.inv{appearance:none;-webkit-appearance:none;background:#fff url("data:ima
 @media (max-width:600px){.twee{grid-template-columns:1fr}.inv{font-size:16px}.verstuur .knop{width:100%;justify-content:center}.uitslag .knoppen-r .knop{flex:1 1 100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* Donkere versie: volgt de instelling van het apparaat, zelfde kleuren als binkgrc.nl. Staat bewust onderaan.
-   Door deze eigen versie laat Safari (Adaptive Dark Mode) de pagina met rust. */
-@media (prefers-color-scheme:dark){
-:root{--blue:#2cc596;--text:#eef3f1;--muted:#a9b6b1;--line:#28332f;--rand:#3a4742;--focus:#7fb0ff;
+/* Schakelaar licht/donker: klein en grijs, links van de knoppen; op telefoon naast het logo */
+.thema{display:grid;place-items:center;position:relative;width:36px;height:36px;margin:0 -4px 0 auto;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;transition:background-color .12s,color .12s}
+.thema:hover{background:#f1f4f4;color:var(--text)}
+.thema:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.thema::after{content:"";position:absolute;inset:-2px}
+.thema svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.in-donker,header .in-donker,.thema .in-donker{display:none}
+@media (max-width:560px){.thema{margin-block:-6px;margin-right:-9px}}
+/* Donkere versie, zelfde kleuren als binkgrc.nl. Licht is voor iedereen de standaard ("only light" = ook Safari maakt de pagina niet zelf donker).
+   status.js zet dit blok aan als de bezoeker op het maantje klikt. Dit moet het LAATSTE blok van dit bestand blijven. */
+@media not all{
+.in-licht,header .in-licht,.thema .in-licht{display:none}
+.in-donker,header .in-donker,.thema .in-donker{display:block}
+.thema:hover{background:#24302c}
+:root{color-scheme:dark;--blue:#2cc596;--text:#eef3f1;--muted:#a9b6b1;--line:#28332f;--rand:#3a4742;--focus:#7fb0ff;
   --ok:#22b889;--warn:#e9ad12;--down:#ef5a5a;--maint:#5a97f7;--leeg:#37443f;--okrand:#245542}
 body{background:#101614}
 .kaart{background:#161f1c}

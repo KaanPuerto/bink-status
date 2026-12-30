@@ -2,6 +2,25 @@
 // Gedeeld door index.html en geschiedenis.html. Haalt twee dingen op:
 //  - meldingen.json: storingen en onderhoud die Bink zelf beschrijft (staat naast deze pagina)
 //  - stand.json: de uitkomst van de automatische controle (tak "data", elke 5 minuten bijgewerkt)
+// Weergave: iedereen begint licht. De keuze voor donker staat alleen in de browser van de bezoeker zelf.
+(function () {
+  const regels = document.querySelector('link[rel="stylesheet"]').sheet.cssRules, blok = regels[regels.length - 1].media;
+  let donker = false;
+  const lees = () => { try { return localStorage.getItem('weergave') === 'donker'; } catch (e) { return donker; } };
+  const zet = d => {
+    donker = d; blok.mediaText = d ? 'all' : 'not all';
+    document.querySelector('meta[name="color-scheme"]').content = d ? 'dark' : 'only light';
+    document.querySelector('meta[name="theme-color"]').content = d ? '#101614' : '#ffffff';
+  };
+  zet(lees());
+  addEventListener('pageshow', () => zet(lees()));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-thema]')) return;
+    const d = !donker;
+    try { if (d) localStorage.setItem('weergave', 'donker'); else localStorage.removeItem('weergave'); } catch (e2) {}
+    zet(d);
+  });
+})();
 const CONFIG = {
   app: 'https://isms.binksecurity.nl',
   support: 'support@binkgrc.nl',
